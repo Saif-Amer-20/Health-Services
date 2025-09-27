@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الخدمات الصحية</title>
+  <!-- RTL version of Bootstrap via CDN.  Ensure your network allows CDN access or
+       host these assets locally in production. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="container mt-5">
+    <h1 class="mb-4">بوابة الخدمات الصحية</h1>
+    <ul class="nav nav-tabs" id="tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab">تسجيل</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab">دخول</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="request-tab" data-bs-toggle="tab" data-bs-target="#request" type="button" role="tab">طلب خدمة</button>
+      </li>
+    </ul>
+    <div class="tab-content" id="tabsContent">
+      <div class="tab-pane fade show active p-3" id="register" role="tabpanel">
+        <form id="registerForm">
+          <div class="mb-3">
+            <label class="form-label">البريد الإلكتروني</label>
+            <input type="email" class="form-control" id="registerEmail" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">الهاتف</label>
+            <input type="text" class="form-control" id="registerPhone" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">كلمة المرور</label>
+            <input type="password" class="form-control" id="registerPassword" />
+          </div>
+          <button type="button" class="btn btn-primary" onclick="registerUser()">تسجيل</button>
+        </form>
+      </div>
+      <div class="tab-pane fade p-3" id="login" role="tabpanel">
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label">البريد الإلكتروني</label>
+            <input type="email" class="form-control" id="loginEmail" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">كلمة المرور</label>
+            <input type="password" class="form-control" id="loginPassword" />
+          </div>
+          <button type="button" class="btn btn-primary" onclick="loginUser()">دخول</button>
+        </form>
+      </div>
+      <div class="tab-pane fade p-3" id="request" role="tabpanel">
+        <form id="requestForm">
+          <div class="mb-3">
+            <label class="form-label">معرّف المستفيد</label>
+            <input type="text" class="form-control" id="beneficiaryId" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">معرّف المزود</label>
+            <input type="text" class="form-control" id="providerId" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">نوع الخدمة</label>
+            <input type="text" class="form-control" id="serviceType" />
+          </div>
+          <button type="button" class="btn btn-success" onclick="createRequest()">إرسال الطلب</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    async function registerUser() {
+      const email = document.getElementById('registerEmail').value;
+      const phone = document.getElementById('registerPhone').value;
+      const password = document.getElementById('registerPassword').value;
+      const res = await fetch('/api/Account/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email: email, phone: phone, password: password })
+      });
+      alert(res.ok ? 'تم التسجيل بنجاح' : 'فشل التسجيل');
+    }
+
+    async function loginUser() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const res = await fetch('/api/Account/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email: email, password: password })
+      });
+      alert(res.ok ? 'تم الدخول' : 'فشل الدخول');
+    }
+
+    async function createRequest() {
+      const beneficiaryId = document.getElementById('beneficiaryId').value;
+      const providerId = document.getElementById('providerId').value;
+      const serviceType = document.getElementById('serviceType').value;
+      const res = await fetch('/api/Requests', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ beneficiaryId: beneficiaryId, providerId: providerId, serviceType: serviceType })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        alert('تم إنشاء الطلب. QR: ' + data.qrCode);
+      } else {
+        alert('حدث خطأ أثناء إنشاء الطلب');
+      }
+    }
+  </script>
+</body>
+</html>
